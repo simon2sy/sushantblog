@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Featured posts -->
+    {% if featured_posts %}
+    <section class="section section-first">
+        <div class="section-head">
+            <h2 class="section-title">Featured posts</h2>
+            <span class="section-note">Hand-picked by the editor</span>
+        </div>
+        <div class="grid grid-featured">
+            {% for post in featured_posts %}
+            <article class="card card-featured">
+                {% if post.cover_image %}
+                    <a class="card-media" href="{% url 'blog:post_detail' post.slug %}">
+                        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                    </a>
+                {% endif %}
+                <div class="card-body">
+                    {% if post.category %}
+                        <a class="badge" href="{% url 'blog:category_posts' post.category.slug %}">{{ post.category.name }}</a>
+                    {% endif %}
+                    <h3 class="card-title">
+                        <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    {% if post.excerpt %}
+                        <p class="card-excerpt">{{ post.excerpt|truncatewords:28 }}</p>
+                    {% endif %}
+                    <div class="card-meta">
+                        <time datetime="{{ post.published_at|date:"Y-m-d" }}">
+                            {{ post.published_at|date:"M d, Y" }}
+                        </time>
+                        <span class="dot">·</span>
+                        <span><i class="heart">♥</i> {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                    </div>
+                    <a class="read-more" href="{% url 'blog:post_detail' post.slug %}">Read article →</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Trending / ranked by engagement -->
+    {% if trending_posts %}
+    <section class="section">
+        <div class="section-head">
+            <h2 class="section-title">Trending now</h2>
+            <span class="section-note">Ranked by reader appreciation</span>
+        </div>
+        <div class="rank-list">
+            {% for post in trending_posts %}
+            <article class="rank-item {% if forloop.counter == 1 %}rank-first{% endif %}">
+                <div class="rank-index">
+                    <span class="rank-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <div class="rank-bar" aria-hidden="true">
+                        <span style="width:{% if trending_max_likes %}{% widthratio post.likes_count trending_max_likes 100 %}{% else %}0{% endif %}%"></span>
+                    </div>
+                </div>
+
+                <div class="rank-content">
+                    {% if post.category %}
+                        <a class="badge" href="{% url 'blog:category_posts' post.category.slug %}">{{ post.category.name }}</a>
+                    {% endif %}
+                    <h3 class="rank-title">
+                        <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    {% if post.excerpt %}
+                        <p class="rank-excerpt">{{ post.excerpt|truncatewords:20 }}</p>
+                    {% endif %}
+                    <div class="card-meta">
+                        <time datetime="{{ post.published_at|date:"Y-m-d" }}">
+                            {{ post.published_at|date:"M d, Y" }}
+                        </time>
+                        <span class="dot">·</span>
+                        <span><i class="heart">♥</i> {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                    </div>
+                </div>
+
+                {% if post.cover_image %}
+                <a class="rank-thumb" href="{% url 'blog:post_detail' post.slug %}" aria-label="Read {{ post.title }}">
+                    <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                </a>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Latest posts -->
+    {% if latest_posts %}
+    <section class="section" id="latest">
+        <div class="section-head">
+            <h2 class="section-title">Latest posts</h2>
+            <span class="section-note">Fresh from the editor</span>
+        </div>
+        <div class="grid">
+            {% for post in latest_posts %}
+            <article class="card">
+                {% if post.cover_image %}
+                    <a class="card-media" href="{% url 'blog:post_detail' post.slug %}">
+                        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                    </a>
+                {% endif %}
+                <div class="card-body">
+                    {% if post.category %}
+                        <a class="badge" href="{% url 'blog:category_posts' post.category.slug %}">{{ post.category.name }}</a>
+                    {% endif %}
+                    <h3 class="card-title">
+                        <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    {% if post.excerpt %}
+                        <p class="card-excerpt">{{ post.excerpt|truncatewords:20 }}</p>
+                    {% endif %}
+                    <div class="card-meta">
+                        <time datetime="{{ post.published_at|date:"Y-m-d" }}">
+                            {{ post.published_at|date:"M d, Y" }}
+                        </time>
+                        <span class="dot">·</span>
+                        <span><i class="heart">♥</i> {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                    </div>
+                    <a class="read-more" href="{% url 'blog:post_detail' post.slug %}">Read article →</a>
+                </div>
+            </article>
+            {% empty %}
+                <p class="empty-state">No posts published yet. Check back soon!</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <section class="section">
+        <div class="empty-state">
+            <h2>Welcome to the blog!</h2>
+            <p>The admin hasn't published any posts yet. Stay tuned for great content.</p>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

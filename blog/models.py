@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 
 class Category(models.Model):
@@ -12,6 +13,9 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("blog:category_posts", args=[self.slug])
 
 
 class Post(models.Model):
@@ -28,7 +32,12 @@ class Post(models.Model):
         help_text="Short description of the blog post."
     )
 
-    content = models.TextField()
+    content = models.TextField(
+        help_text=(
+            "Formatted text. You can write **bold**, *italic*, __underline__, "
+            "~~strikethrough~~, and bare http(s) links. Blank line = new paragraph."
+        )
+    )
 
     cover_image = models.ImageField(
         upload_to="blog/",
@@ -61,6 +70,27 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("blog:post_detail", args=[self.slug])
+
+
+class PostImage(models.Model):
+    """Additional gallery images belonging to a single post."""
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="images"
+    )
+    image = models.ImageField(upload_to="blog/images/")
+    caption = models.CharField(max_length=255, blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"Image for {self.post.title}"
 
 
 class Like(models.Model):

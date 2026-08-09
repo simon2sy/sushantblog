@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <span class="hero-eyebrow">Category</span>
+        <h1 class="hero-title">{{ category.name }}</h1>
+        <p class="hero-subtitle">
+            {{ posts|length }} published post{{ posts|length|pluralize }} in this category.
+        </p>
+    </div>
+</section>
+
+<div class="container section">
+    <div class="grid">
+        {% for post in posts %}
+        <article class="card">
+            {% if post.cover_image %}
+                <a class="card-media" href="{% url 'blog:post_detail' post.slug %}">
+                    <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+                </a>
+            {% endif %}
+            <div class="card-body">
+                <h3 class="card-title">
+                    <a href="{% url 'blog:post_detail' post.slug %}">{{ post.title }}</a>
+                </h3>
+                {% if post.excerpt %}
+                    <p class="card-excerpt">{{ post.excerpt|truncatewords:20 }}</p>
+                {% endif %}
+                <div class="card-meta">
+                    <time datetime="{{ post.published_at|date:"Y-m-d" }}">
+                        {{ post.published_at|date:"M d, Y" }}
+                    </time>
+                    <span class="dot">·</span>
+                    <span>♥ {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+            <p class="empty-state">No published posts in this category yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ seo.title|default:"TrustNpalSuppliers Blog" }}{% endblock %}</title>
+
+    <!-- Primary SEO -->
+    <meta name="description" content="{% block meta_description %}{{ seo.description|default:"Read expert B2B sourcing, supplier and business insights from TrustNpalSuppliers — no signup required." }}{% endblock %}">
+    <meta name="keywords" content="{{ seo.keywords|default:"trustnepalsuppliers, b2b, suppliers, sourcing, nepal, products" }}">
+    <meta name="author" content="TrustNpalSuppliers">
+    <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ seo.canonical|default:request.build_absolute_uri }}{% endblock %}">
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="TrustNpalSuppliers">
+    <meta property="og:type" content="{% block og_type %}{{ seo.og_type|default:"website" }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ seo.og_title|default:"TrustNpalSuppliers Blog" }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ seo.og_description|default:"Read expert B2B sourcing and supplier insights from TrustNpalSuppliers." }}{% endblock %}">
+    <meta property="og:url" content="{{ seo.canonical|default:request.build_absolute_uri }}">
+    {% if seo.og_image %}
+    <meta property="og:image" content="{{ seo.og_image }}">
+    <meta property="og:image:alt" content="{{ seo.og_title|default:"TrustNpalSuppliers Blog" }}">
+    {% endif %}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="{% if seo.og_image %}summary_large_image{% else %}summary{% endif %}">
+    <meta name="twitter:title" content="{{ seo.og_title|default:"TrustNpalSuppliers Blog" }}">
+    <meta name="twitter:description" content="{{ seo.og_description|default:"Read expert B2B sourcing and supplier insights from TrustNpalSuppliers." }}">
+    {% if seo.og_image %}
+    <meta name="twitter:image" content="{{ seo.og_image }}">
+    {% endif %}
+
+    <!-- Theme & multi-platform icons -->
+    <meta name="theme-color" content="#6366f1">
+    <link rel="icon" href="{% static 'images/icons/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/icons/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/icons/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/icons/apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'images/icons/site.webmanifest' %}">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% if seo.jsonld %}
+    <script type="application/ld+json">{{ seo.jsonld|safe }}</script>
+    {% endif %}
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% url 'blog:landing' %}" class="brand">
+                <span class="brand-dot">
+                    <img src="{% static 'images/icons/logo.jpeg' %}" alt="TrustNpalSuppliers" onerror="this.style.display='none'">
+                    <span class="brand-fallback">T</span>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">TrustNpal<span class="brand-accent">Suppliers</span></span>
+                    <span class="brand-tagline">B2B sourcing blog</span>
+                </span>
+            </a>
+
+            <nav class="nav" aria-label="Primary">
+                <a class="nav-link {% if request.resolver_match.url_name == 'landing' %}active{% endif %}" href="{% url 'blog:landing' %}">Home</a>
+                {% if categories %}
+                <div class="nav-dropdown">
+                    <button class="nav-link dropdown-toggle" type="button">
+                        Categories <span class="caret">▾</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        {% for cat in categories %}
+                            <a href="{% url 'blog:category_posts' cat.slug %}">{{ cat.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if is_admin %}
+                    <a class="nav-link" href="{% url 'blog:add_post' %}">＋ New Post</a>
+                    <a class="nav-outline" href="{% url 'blog:admin_logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-outline" href="{% url 'blog:admin_login' %}">Login</a>
+                {% endif %}
+
+                <a class="nav-cta" href="https://trustnepalsuppliers.com" target="_blank" rel="noopener noreferrer">
+                    Visit TrustNepalSuppliers.com
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">TrustNpal<span>Suppliers</span></span>
+                <p>Written by the community, read by everyone. No login required — just read, learn, and share your appreciation.</p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <h4>Official Website</h4>
+                    <a href="https://trustnepalsuppliers.com" rel="noopener noreferrer" target="_blank">
+                        trustnepalsuppliers.com <span class="ext">↗</span>
+                    </a>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <a href="{% url 'blog:landing' %}">Home</a>
+                    {% for cat in categories %}
+                        <a href="{% url 'blog:category_posts' cat.slug %}">{{ cat.name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="container footer-legals">
+            <p>© {% now "Y" %} TrustNpalSuppliers. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

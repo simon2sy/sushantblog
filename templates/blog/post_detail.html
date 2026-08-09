@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+{% load blog_extras %}
+
+{% block title %}{{ seo.title }}{% endblock %}
+
+{% block content %}
+<article class="post">
+    <div class="container post-container">
+        <header class="post-header">
+            <nav class="crumbs">
+                <a href="{% url 'blog:landing' %}">Home</a>
+                {% if post.category %}
+                    <span>/</span>
+                    <a href="{% url 'blog:category_posts' post.category.slug %}">{{ post.category.name }}</a>
+                {% endif %}
+                <span>/</span>
+                <span>{{ post.title }}</span>
+            </nav>
+
+            {% if post.category %}
+                <a class="badge" href="{% url 'blog:category_posts' post.category.slug %}">{{ post.category.name }}</a>
+            {% endif %}
+            <h1 class="post-title">{{ post.title }}</h1>
+
+            <div class="card-meta post-meta">
+                <time datetime="{{ post.published_at|date:"Y-m-d" }}">
+                    Published {{ post.published_at|date:"F d, Y" }}
+                </time>
+                <span class="dot">·</span>
+                <span><i class="heart">♥</i> {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+            </div>
+
+            {% if post.excerpt %}
+                <p class="post-excerpt">{{ post.excerpt }}</p>
+            {% endif %}
+
+            <form method="post" action="{% url 'blog:toggle_like' post.slug %}" class="like-form">
+                {% csrf_token %}
+                <button type="submit" class="btn {% if liked %}btn-liked{% else %}btn-outline{% endif %}">
+                    ♥ {% if liked %}Liked{% else %}Like this post{% endif %}
+                </button>
+            </form>
+        </header>
+
+        {% if post.cover_image %}
+            <figure class="post-cover">
+                <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+            </figure>
+        {% endif %}
+
+        <div class="post-content">
+            {{ post.content|rich_text }}
+        </div>
+
+        {% if post.images.all %}
+            <div class="post-gallery">
+                {% for img in post.images.all %}
+                    {% if img.caption %}
+                        <figure class="gallery-item">
+                            <img src="{{ img.image.url }}" alt="{{ img.caption }}">
+                            <figcaption>{{ img.caption }}</figcaption>
+                        </figure>
+                    {% else %}
+                        <img class="gallery-item" src="{{ img.image.url }}" alt="{{ post.title }}">
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% if similar_posts %}
+    <aside class="container section">
+        <div class="section-head">
+            <h2 class="section-title">You might also like</h2>
+        </div>
+        <div class="grid">
+            {% for s in similar_posts %}
+            <article class="card">
+                <div class="card-body">
+                    <h3 class="card-title">
+                        <a href="{% url 'blog:post_detail' s.slug %}">{{ s.title }}</a>
+                    </h3>
+                    {% if s.excerpt %}
+                        <p class="card-excerpt">{{ s.excerpt|truncatewords:16 }}</p>
+                    {% endif %}
+                    <div class="card-meta">
+                        <time datetime="{{ s.published_at|date:"Y-m-d" }}">
+                            {{ s.published_at|date:"M d, Y" }}
+                        </time>
+                        <span class="dot">·</span>
+                        <span>♥ {{ s.likes_count }} like{{ s.likes_count|pluralize }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </aside>
+    {% endif %}
+</article>
+{% endblock %}

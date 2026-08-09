@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}New Post — TrustNpalSuppliers Blog{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <span class="hero-eyebrow">Admin only</span>
+        <h1 class="hero-title">Write a new post</h1>
+        <p class="hero-subtitle">Create a blog post. Readers see it once it's published.</p>
+    </div>
+</section>
+
+<div class="container section">
+    <div class="form-layout">
+        <form method="post" enctype="multipart/form-data" class="form form-panel" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="hint">{{ field.help_text }}</span>{% endif %}
+                    {% for e in field.errors %}<span class="error">{{ e }}</span>{% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary">Publish</button>
+            <a class="btn btn-ghost" href="{% url 'blog:landing' %}">Cancel</a>
+        </form>
+
+        {% if recent_posts %}
+        <aside class="recent">
+            <h3 class="section-title">Recent posts</h3>
+            <ul class="recent-list">
+                {% for p in recent_posts %}
+                <li>
+                    <a href="{% url 'blog:post_detail' p.slug %}">{{ p.title }}</a>
+                    <span class="tag {% if p.status == 'published' %}tag-pub{% else %}tag-draft{% endif %}">{{ p.status }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <a class="read-more" href="{% url 'admin:index' %}">Open Django admin →</a>
+        </aside>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
