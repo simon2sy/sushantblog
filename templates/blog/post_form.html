@@ -24,13 +24,39 @@
             {% endif %}
 
             {% for field in form %}
+                {% if field.name != "gallery_images" %}
                 <div class="field">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
                     {% if field.help_text %}<span class="hint">{{ field.help_text }}</span>{% endif %}
                     {% for e in field.errors %}<span class="error">{{ e }}</span>{% endfor %}
                 </div>
+                {% endif %}
             {% endfor %}
+
+            {# ── Gallery images upload ── #}
+            <div class="field gallery-upload-field">
+                <label for="{{ form.gallery_images.id_for_label }}">{{ form.gallery_images.label }}</label>
+                <div class="gallery-dropzone" id="galleryDropzone">
+                    <input type="file" name="gallery_images" id="{{ form.gallery_images.id_for_label }}"
+                           multiple accept="image/*" class="gallery-file-input">
+                    <div class="dropzone-placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                             stroke-linejoin="round" style="color:var(--muted)">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <path d="m21 15-5-5L5 21"/>
+                        </svg>
+                        <p>Drag &amp; drop images here or <strong>click to browse</strong></p>
+                    </div>
+                </div>
+                {% if form.gallery_images.help_text %}
+                    <span class="hint">{{ form.gallery_images.help_text }}</span>
+                {% endif %}
+                {% for e in form.gallery_images.errors %}<span class="error">{{ e }}</span>{% endfor %}
+                <div class="gallery-preview" id="galleryPreview"></div>
+            </div>
 
             <button type="submit" class="btn btn-primary">Publish</button>
             <a class="btn btn-ghost" href="{% url 'blog:landing' %}">Cancel</a>
@@ -52,4 +78,74 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const input = document.getElementById("{{ form.gallery_images.id_for_label }}");
+    const dropzone = document.getElementById("galleryDropzone");
+    const preview = document.getElementById("galleryPreview");
+
+    if (!input || !dropzone || !preview) return;
+
+    const files = [];
+
+    function renderPreview() {
+        preview.innerHTML = "";
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const item = document.createElement("div");
+                item.className = "preview-item";
+                item.innerHTML = `
+                    <img src="${e.target.result}" alt="${file.name}">
+                    <button type="button" class="remove-preview" data-index="${index}">&times;</button>
+                `;
+                preview.appendChild(item);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function syncInput() {
+        const dataTransfer = new DataTransfer();
+        files.forEach(file => dataTransfer.items.add(file));
+        input.files = dataTransfer.files;
+    }
+
+    input.addEventListener("change", function () {
+        Array.from(this.files).forEach(file => files.push(file));
+        syncInput();
+        renderPreview();
+    });
+
+    dropzone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        dropzone.classList.add("drag-over");
+    });
+
+    dropzone.addEventListener("dragleave", function () {
+        dropzone.classList.remove("drag-over");
+    });
+
+    dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("drag-over");
+        const newFiles = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
+        newFiles.forEach(file => files.push(file));
+        syncInput();
+        renderPreview();
+    });
+
+    preview.addEventListener("click", function (e) {
+        const btn = e.target.closest(".remove-preview");
+        if (!btn) return;
+        const index = parseInt(btn.getAttribute("data-index"), 10);
+        files.splice(index, 1);
+        syncInput();
+        renderPreview();
+    });
+})();
+</script>
 {% endblock %}

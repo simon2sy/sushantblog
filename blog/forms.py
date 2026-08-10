@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Post
+from .models import Post, PostImage
 
 
 class AdminLoginForm(forms.Form):
@@ -19,6 +19,13 @@ class AdminLoginForm(forms.Form):
 
 class PostForm(forms.ModelForm):
     """Admin form to create/edit a blog post."""
+
+    gallery_images = forms.FileField(
+        required=False,
+        label="Gallery images",
+        help_text="Select one or more additional images for this post.",
+        widget=forms.FileInput(attrs={"accept": "image/*"}),
+    )
 
     class Meta:
         model = Post
