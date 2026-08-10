@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from .decorators import admin_required
 from .forms import AdminLoginForm, PostForm
-from .models import Category, Like, Post
+from .models import Category, Like, Post, PostImage
 
 SITE_NAME = "TrustNpalSuppliers Blog"
 SITE_URL = "https://trustnepalsuppliers.com"
@@ -247,6 +247,12 @@ def add_post(request):
             if post.status == "published" and post.published_at is None:
                 post.published_at = timezone.now()
             post.save()
+
+            # Save gallery images (multiple files from the same field)
+            gallery_files = request.FILES.getlist("gallery_images")
+            for order, img_file in enumerate(gallery_files):
+                PostImage.objects.create(post=post, image=img_file, order=order)
+
             return redirect(reverse("blog:post_detail", args=[post.slug]))
 
     return render(
