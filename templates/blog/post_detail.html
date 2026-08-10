@@ -28,19 +28,58 @@
                     Published {{ post.published_at|date:"F d, Y" }}
                 </time>
                 <span class="dot">·</span>
-                <span><i class="heart">♥</i> {{ post.likes_count }} like{{ post.likes_count|pluralize }}</span>
+                <span><i class="heart">♥</i> <span id="like-count">{{ post.likes_count }} like{{ post.likes_count|pluralize }}</span></span>
             </div>
 
             {% if post.excerpt %}
                 <p class="post-excerpt">{{ post.excerpt }}</p>
             {% endif %}
 
-            <form method="post" action="{% url 'blog:toggle_like' post.slug %}" class="like-form">
+            <form method="post" action="{% url 'blog:toggle_like' post.slug %}" class="like-form" id="like-form">
                 {% csrf_token %}
-                <button type="submit" class="btn {% if liked %}btn-liked{% else %}btn-outline{% endif %}">
+                <button type="submit" class="btn {% if liked %}btn-liked{% else %}btn-outline{% endif %}" id="like-button">
                     ♥ {% if liked %}Liked{% else %}Like this post{% endif %}
                 </button>
             </form>
+            <script>
+            (function () {
+                var form = document.getElementById('like-form');
+                if (!form) return;
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault(); // don't reload the page
+                    var btn = document.getElementById('like-button');
+                    var countEl = document.getElementById('like-count');
+                    var csrf = form.querySelector('[name=csrfmiddlewaretoken]');
+                    btn.disabled = true;
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': csrf ? csrf.value : ''
+                        }
+                    })
+                    .then(function (resp) {
+                        if (!resp.ok) throw new Error('Request failed');
+                        return resp.json();
+                    })
+                    .then(function (data) {
+                        var n = data.likes_count;
+                        btn.textContent = '♥ ' + (data.liked ? 'Liked' : 'Like this post');
+                        btn.className = 'btn ' + (data.liked ? 'btn-liked' : 'btn-outline');
+                        if (countEl) {
+                            countEl.textContent = n + ' like' + (n === 1 ? '' : 's');
+                        }
+                    })
+                    .catch(function () {
+                        // On failure just re-enable the button; the server state
+                        // is unchanged so no UI correction is needed.
+                    })
+                    .finally(function () {
+                        btn.disabled = false;
+                    });
+                });
+            })();
+            </script>
         </header>
 
         {% if post.cover_image %}

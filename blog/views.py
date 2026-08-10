@@ -3,7 +3,7 @@ import uuid
 
 from django.contrib.auth import authenticate, login, logout
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -177,12 +177,23 @@ def post_detail(request, slug):
 
 
 def toggle_like(request, slug):
-    """Write a like for the anonymous visitor (or remove an existing one)."""
+    """Write a like for the anonymous visitor (or remove an existing one).
+
+    AJAX requests get a JSON response with the new state so the page doesn't
+    reload; plain (non-JS) form submissions fall back to a redirect.
+    """
     post = get_object_or_404(Post, slug=slug, status="published")
     visitor_id = _current_visitor_id(request)
     like, created = Like.objects.get_or_create(post=post, visitor_id=visitor_id)
     if not created:
         like.delete()
+
+    liked = Like.objects.filter(post=post, visitor_id=visitor_id).exists()
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({
+            "liked": liked,
+            "likes_count": post.likes.count(),
+        })
     return redirect(reverse("blog:post_detail", args=[post.slug]))
 
 
