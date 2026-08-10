@@ -1,0 +1,49 @@
+==============================================
+PYTHONANYWHERE - DEPLOY COMMANDS
+Run these in a Bash console on PythonAnywhere
+==============================================
+
+STEP 1: Open a Bash console
+   Go to: Consoles -> Bash  (on PythonAnywhere)
+
+STEP 2: Go to your project folder & pull the new code
+   (change "~/sushantblog" to your REAL project folder name)
+--------------------------------------------------------------
+   cd ~/sushantblog
+   git pull origin main
+
+STEP 3: Install new dependencies (only if requirements.txt changed)
+   If you use a virtualenv, activate it first:
+   workon <your-virtualenv-name>      (e.g. workon sushantblog)
+
+   Then:
+   pip install -r requirements.txt
+
+STEP 4: Run database migrations (only if you changed your models)
+--------------------------------------------------------------
+   python manage.py migrate
+
+STEP 5: Reload the live site
+   (replace <username> with your PythonAnywhere username)
+--------------------------------------------------------------
+   touch /var/www/<username>_pythonanywhere_com_wsgi.py
+
+==============================================
+QUICK ONE-LINER (code changes only, no new packages)
+==============================================
+   cd ~/sushantblog && git pull origin main && touch /var/www/<username>_pythonanywhere_com_wsgi.py
+
+==============================================
+EASIEST ALTERNATIVE (no typing)
+==============================================
+   1. Go to the Web tab on PythonAnywhere
+   2. Click the green RELOAD button
+   (You still must run "git pull" first, because PythonAnywhere
+    does NOT auto-update from GitHub on its own.)
+
+IMPORTANT REMINDER
+- Push your code to GitHub first (from your local machine),
+  THEN run the above steps on PythonAnywhere.
+- PythonAnywhere has its OWN separate database (db.sqlite3).
+  Content you add locally will NOT appear there unless you add
+  it on PythonAnywhere too.
