@@ -13,7 +13,7 @@ from .forms import AdminLoginForm, PostForm
 from .models import Category, Like, Post, PostImage
 
 SITE_NAME = "TrustNpalSuppliers Blog"
-SITE_URL = "https://trustnepalsuppliers.com"
+SITE_URL = "https://blog.trustnepalsuppliers.com"
 DEFAULT_DESCRIPTION = (
     "Read expert B2B sourcing, supplier and business insights from "
     "TrustNpalSuppliers — no signup required."
@@ -156,6 +156,30 @@ def post_detail(request, slug):
     if post.cover_image:
         jsonld["image"] = request.build_absolute_uri(post.cover_image.url)
 
+    # Breadcrumb trail → eligible for rich results and helps match category-ish queries.
+    breadcrumbs = [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": request.build_absolute_uri("/")},
+    ]
+    if post.category:
+        breadcrumbs.append({
+            "@type": "ListItem",
+            "position": 2,
+            "name": post.category.name,
+            "item": request.build_absolute_uri(
+                reverse("blog:category_posts", args=[post.category.slug])
+            ),
+        })
+    breadcrumbs.append({
+        "@type": "ListItem",
+        "position": len(breadcrumbs) + 1,
+        "name": post.title,
+        "item": request.build_absolute_uri(),
+    })
+    jsonld["breadcrumb"] = {
+        "@type": "BreadcrumbList",
+        "itemListElement": breadcrumbs,
+    }
+
     context = {
         "post": post,
         "liked": liked,
@@ -167,7 +191,7 @@ def post_detail(request, slug):
             request,
             f"{post.title} — {SITE_NAME}",
             description=(post.excerpt or post.content)[:160],
-            keywords=DEFAULT_KEYWORDS + (f", {post.category.name.lower()}" if post.category else ""),
+            keywords=post.meta_keywords(),
             image=post.cover_image.url if post.cover_image else None,
             obj_type="article",
             jsonld=jsonld,

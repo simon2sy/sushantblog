@@ -34,6 +34,7 @@ class PostForm(forms.ModelForm):
             "slug",
             "category",
             "cover_image",
+            "seo_keywords",
             "excerpt",
             "content",
             "status",

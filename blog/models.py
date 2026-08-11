@@ -45,6 +45,15 @@ class Post(models.Model):
         null=True
     )
 
+    seo_keywords = models.CharField(
+        max_length=500,
+        blank=True,
+        help_text=(
+            "Optional focus keywords/phrases (comma separated) you want this post to "
+            "rank for. Leave blank to auto-generate from the title."
+        ),
+    )
+
     category = models.ForeignKey(
         Category,
         on_delete=models.SET_NULL,
@@ -73,6 +82,37 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return reverse("blog:post_detail", args=[self.slug])
+
+    def meta_keywords(self):
+        """Return SEO keywords for this post.
+
+        Prefers the manually set ``seo_keywords`` field (the author's chosen focus
+        phrases), otherwise builds a sensible list from the title, category and slug
+        so every post ships with relevant, keyword-rich meta tags out of the box.
+        """
+        if self.seo_keywords.strip():
+            return self.seo_keywords.strip()
+
+        stopwords = {
+            "the", "and", "for", "with", "from", "into", "your", "you", "are",
+            "was", "were", "that", "this", "how", "what", "why", "when", "where",
+            "which", "have", "has", "had", "will", "can", "could", "should",
+            "about", "after", "all", "but", "not", "just", "our", "their",
+        }
+        words = [w for w in self.title.replace("-", " ").split()
+                 if len(w) > 2 and w.lower() not in stopwords]
+        parts = [self.title]
+        if self.category:
+            parts.append(self.category.name)
+        parts.append(self.slug.replace("-", " "))
+        parts += words
+        seen, ordered = set(), []
+        for part in parts:
+            key = part.strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                ordered.append(part.strip())
+        return ", ".join(ordered)
 
 
 class PostImage(models.Model):

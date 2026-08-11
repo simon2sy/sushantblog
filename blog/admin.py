@@ -35,16 +35,38 @@ class PostAdmin(admin.ModelAdmin):
         "title",
         "excerpt",
         "content",
+        "seo_keywords",
     )
 
-    prepopulated_fields = {
-        "slug": ("title",)
-    }
+    fieldsets = (
+        (None, {
+            "fields": ("title", "slug", "category", "status", "is_featured"),
+        }),
+        ("Content", {
+            "fields": ("cover_image", "excerpt", "content"),
+        }),
+        ("SEO", {
+            "classes": ("collapse",),
+            "fields": ("seo_keywords",),
+            "description": (
+                "Focus keywords/phrases this post should rank for (comma separated). "
+                "If left blank, keywords are generated automatically from the title. "
+                "Canonical URLs, meta tags and structured data are added automatically."
+            ),
+        }),
+        ("Timestamps", {
+            "fields": ("created_at", "updated_at", "published_at"),
+        }),
+    )
 
     readonly_fields = (
         "created_at",
         "updated_at",
     )
+
+    prepopulated_fields = {
+        "slug": ("title",)
+    }
 
     inlines = [PostImageInline]
 
